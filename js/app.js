@@ -368,7 +368,7 @@ function tripHeaderHtml(trip, calc) {
       ${topRightHtml()}
     </div>
     <h1>${state.screen === 'add' && state.editId ? 'Edit expense' : TITLES[state.screen]}</h1>
-    ${calc && ids.length ? `<div class="tally" aria-label="Total spent per person">
+    ${calc && ids.length && state.screen !== 'balances' ? `<div class="tally" aria-label="Total spent per person">
       ${ids.map((id) => `<div class="tcard"><span class="tname">${av(id, 'xs')}<span class="ellipsis">${esc(nameOf(id))}</span></span><span class="tamt num">${money(calc.b[id].paid)}</span><span class="tlbl">spent</span></div>`).join('')}
     </div>` : ''}
   </header>`;
@@ -808,6 +808,16 @@ function splitNote(e) {
 }
 const rowTitle = (e) => (e.kind === 'payment' ? `${nameOf(e.from)} → ${nameOf(e.to)}` : e.desc);
 
+// One person's card on Balances: what they owe (or are owed) large, what they spent small.
+function balanceCardHtml(id, calc) {
+  const net = calc.net[id];
+  const [cls, label] = net < 0 ? ['owes', 'Owes'] : net > 0 ? ['owed', 'Is owed'] : ['even', 'Settled up'];
+  return `<div class="card bal-card">${av(id, 'lg')}
+    <div class="grow"><span class="bal-name ellipsis">${esc(nameOf(id))}</span><span class="small muted num">Spent ${money(calc.b[id].paid)}</span></div>
+    <div class="bal-right ${cls}"><span class="bal-lbl">${label}</span><span class="bal-amt num">${money(net)}</span></div>
+  </div>`;
+}
+
 function balancesHtml() {
   const es = tripEntries();
   const ids = tripIds();
@@ -820,18 +830,10 @@ function balancesHtml() {
     </div></div>`;
   }
   const calc = computeBalances(es, ids);
-  const tr = minimalTransfers(calc.net, ids);
   const recent = sortEntries(es).slice(0, 3);
   return `<div class="stack">${inactiveBanner()}
-    <div class="card dark split">
-      <div><span class="lbl-dark">Shared spending so far</span><span class="hero num">${money(calc.total)}</span></div>
-      <span class="lbl-dark right">${plural(ids.length, 'person', 'people')}<br>${plural(calc.expCount, 'expense', 'expenses')}</span>
-    </div>
-    ${tr.length ? `<div class="card">
-      <span class="lbl">If you squared up right now</span>
-      ${tr.map((t) => `<div class="kv"><span>${esc(nameOf(t.from))} pays ${esc(nameOf(t.to))}</span><span class="strong num">${money(t.amount)}</span></div>`).join('')}
-      <button class="btn" data-action="go" data-screen="settle">Open settle up</button>
-    </div>` : '<div class="card"><span class="strong">Everyone is square right now.</span></div>'}
+    ${ids.every((id) => calc.net[id] === 0) ? '<div class="card"><span class="strong">Everyone is square right now.</span></div>' : ''}
+    ${ids.map((id) => balanceCardHtml(id, calc)).join('')}
     <div class="section-head"><h2>Recent</h2><button class="link" data-action="go" data-screen="ledger">See full ledger</button></div>
     ${recent.map((e) => `<div class="card row-compact"><div class="grow"><span class="strong">${esc(rowTitle(e))}</span><span class="small muted">${esc(rowSub(e))}</span></div>${amountHtml(e)}</div>`).join('')}
   </div>`;
@@ -1046,7 +1048,11 @@ function ledgerHtml() {
   const ids = tripIds();
   const es = tripEntries();
   const calc = computeBalances(es, ids);
-  let focus = '';
+  // Everyone: the trip's shared spending. One person: their spent and benefitted totals.
+  let focus = es.length ? `<div class="card dark split">
+      <div><span class="lbl-dark">Shared spending so far</span><span class="hero num">${money(calc.total)}</span></div>
+      <span class="lbl-dark right">${plural(ids.length, 'person', 'people')}<br>${plural(calc.expCount, 'expense', 'expenses')}</span>
+    </div>` : '';
   if (f !== 'all' && ids.includes(f)) {
     const partN = es.filter((e) => e.kind !== 'payment' && (e.shares[f] || 0) > 0).length;
     focus = `<div class="card dark">
