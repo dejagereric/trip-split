@@ -13,8 +13,22 @@ const check = (l, c, x = '') => { console.log(`${c ? 'ok  ' : 'FAIL'} ${l}${x ? 
   const go = async (s) => { await p.click(`[data-action="go"][data-screen="${s}"] >> nth=0`); await p.waitForTimeout(300); };
   await p.goto(BASE); await p.waitForTimeout(800);
   await p.click('[data-action="loadSample"]'); await p.waitForTimeout(800);
+  const text = (sel) => p.locator(sel).innerText();
+  const bal = await text('#main');
+  check('Balances shows what each person owes or is owed, and what they spent', /Eric\s+Spent \D*1,860\.00\s+Is owed\s+\D*825\.40/.test(bal) && /Maya\s+Spent \D*560\.50\s+Owes\s+\D*443\.10/.test(bal) && /Jon\s+Spent \D*396\.30\s+Owes\s+\D*382\.30/.test(bal), bal.replace(/\s+/g, ' ').slice(0, 160));
+  check('Balances leaves out shared spending and who pays whom', !/Shared spending|squared up| pays /.test(bal) && !(await p.locator('.tally').count()));
+  check('Not square while money is owed', !/Everyone is square/.test(bal));
   await go('ledger');
-  await p.locator('.card.entry .entry-head').nth(1).click(); await p.waitForTimeout(200);
+  check('Ledger shows shared spending', /Shared spending so far\s+\D*2,816\.80/.test(await text('#main')));
+  await p.click('[data-action="filter"] >> nth=1'); await p.waitForTimeout(200);
+  check('Filtering by person shows their totals instead', !/Shared spending/.test(await text('#main')) && /Benefitted/.test(await text('#main')));
+  await p.click('[data-action="filter"] >> nth=0');
+  await go('settle');
+  while (await p.locator('[data-action="record"]').count()) { await p.click('[data-action="record"] >> nth=0'); await p.waitForTimeout(300); }
+  await go('balances');
+  check('Everyone is square once all is paid', /Everyone is square right now\./.test(await text('#main')) && (await p.locator('.bal-card .bal-lbl').allInnerTexts()).every((t) => t === 'Settled up'));
+  await go('ledger');
+  await p.locator('.card.entry .entry-head').filter({ hasText: 'Surf lessons' }).click(); await p.waitForTimeout(200);
   check('Expenses keep Edit and Delete', (await p.locator('[data-action="editExpense"]').count()) >= 1 && (await p.locator('[data-action="del"]').count()) >= 1);
   await go('trips');
   const trips = await p.locator('.trip-card').count();

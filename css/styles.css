@@ -74,6 +74,17 @@ main { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4p
 .section-head h2 { margin: 0; }
 .lead { margin: 0; padding: 0 4px; font-size: 15px; color: #3F4852; }
 
+/* balances: one card per person */
+.bal-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 14px 16px; }
+.bal-card .grow { flex-basis: 80px; } /* a very long amount drops to its own line */
+.bal-name { font-size: 17px; font-weight: 600; }
+.bal-right { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; margin-left: auto; }
+.bal-lbl { font-size: 13px; font-weight: 600; }
+.bal-amt { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.owes { color: var(--danger); }
+.owed { color: var(--ok); }
+.even { color: var(--muted); }
+
 /* buttons */
 .btn { text-decoration: none; color: var(--ink); min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--control); background: var(--card); font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .btn.primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }

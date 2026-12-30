@@ -19,9 +19,9 @@ No App Store or Google Play listing needed. It's a website you add to your home 
   - Trips: create, rename, set dates and currency, switch, delete.
   - People: add, edit or delete people. Each has a name, phone, email and color, and can be filled in from your contacts.
   - Access (once connected): who can sign in, invites, sign out.
-- **Balances**: each person's total spent, total shared spending, and who would pay whom if you squared up now.
+- **Balances**: what each person owes or is owed, with what they've spent in smaller type. (Who pays whom is on **Settle up**.)
 - **Add / edit expense**: scan a receipt (fills in description, date and total), amount, date, category, who paid, who shares it, and an equal or exact-amount split.
-- **Ledger**: every entry for the trip, filterable by person. Filtering shows that person's **Spent** and **Benefitted** totals. Tap an entry to view its receipt, edit it or delete it.
+- **Ledger**: total shared spending and every entry for the trip, filterable by person. Filtering shows that person's **Spent** and **Benefitted** totals. Tap an entry to view its receipt, edit it or delete it.
 - **Settle up**: the payments due, with **Text** / **Email** buttons when a phone or email is on file. Also a Spent / Benefitted / Net breakdown, a summary to share in the group chat, and **Mark as paid**.
 
 ### Contacts
